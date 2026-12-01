@@ -171,7 +171,9 @@ textarea{width:100%;height:64px;border:1px solid #ccc;border-radius:6px;padding:
     <div class="row"><label>색</label><span class="cpick"><input type="color" data-k="embColor"><input type="text" class="hex" data-hk="embColor" maxlength="7" spellcheck="false" autocomplete="off"></span></div>
     <div class="row"><label>진하기 (%)</label><input type="number" data-k="embOpacity" step="5" min="5" max="100"></div>
     <div class="row"><label>링 쪽 끝에서 거리 (mm)</label><input type="number" data-k="embPos" step=".5" min="0"></div>
-    <p class="hint">모든 쪽의 링 쪽 여백 가운데(가운데 두 구멍 사이, 약 45mm 안)에 세로로 들어가고 인쇄돼요. 거리를 0으로 두면 링 쪽 여백 한가운데예요.</p>
+    <div class="row"><label>위아래 옮기기 (mm)</label><input type="number" data-k="embShift" step=".5"></div>
+    <div class="row"><label>링 구멍</label><div class="seg" data-k="ringHoles"><button data-v="auto">자동</button><button data-v="6">6공</button><button data-v="5">5공</button></div></div>
+    <p class="hint">모든 쪽의 링 쪽 여백, 구멍 사이 가장 넓은 틈에 세로로 들어가고 인쇄돼요. 6공(바이블 등)은 가운데 두 구멍 사이(약 45mm), 5공(67×105 같은 M5)은 가운데 구멍 바로 아래 틈(약 14mm)이에요. 자동은 속지 높이 110mm 이하를 5공으로 봐요. 거리를 0으로 두면 링 쪽 여백 한가운데예요.</p>
   </fieldset>
 
   <button class="btn" id="print">PDF로 저장 / 인쇄</button>
@@ -182,22 +184,39 @@ textarea{width:100%;height:64px;border:1px solid #ccc;border-radius:6px;padding:
 <main id="stage"><div id="pages"></div></main>
 
 <script>
-// 각인 문구: 링 쪽 여백 가운데에 세로로 넣는 글자예요. edge는 링이 있는 쪽 (left/right, 눕혀 그리는 속지는 top/bottom)
-function EMB(edge, band) {
+// 링 구멍 배치: 6공(19-19-51-19-19mm) 또는 5공 M5(19mm 간격). 자동이면 속지 높이 110mm 이하를 5공으로 봐요.
+function HOLES(len) {
+  const k = (!st.ringHoles || st.ringHoles === 'auto') ? (+st.h <= 110 ? '5' : '6') : st.ringHoles;
+  return k === '5' ? [-38, -19, 0, 19, 38] : [-63.5, -44.5, -25.5, 25.5, 44.5, 63.5];
+}
+// 각인이 들어갈 자리: 구멍 사이 가장 넓은 틈의 가운데 (같으면 가운데에 가깝고 아래쪽). 쪽 가운데 기준 mm, + 가 아래.
+function EMB_AT() {
+  const h = HOLES(+st.h).slice().sort((a, b) => a - b);
+  let best = null;
+  for (let i = 0; i + 1 < h.length; i++) {
+    const g = h[i+1] - h[i], mid = (h[i] + h[i+1]) / 2;
+    if (!best || g > best.g + 1e-6 || (Math.abs(g - best.g) < 1e-6 && (Math.abs(mid) < Math.abs(best.mid) - 1e-6 || (Math.abs(Math.abs(mid) - Math.abs(best.mid)) < 1e-6 && mid > best.mid)))) best = {g, mid};
+  }
+  return (best ? best.mid : 0) + (+st.embShift || 0);
+}
+// 각인 문구: 링 쪽 여백에 세로로 넣는 글자예요. edge는 링이 있는 쪽 (left/right, 눕혀 그리는 속지는 top/bottom).
+// dir은 눕힌 캔버스에서 x가 커지는 쪽이 쪽의 아래(1)인지 위(-1)인지예요.
+function EMB(edge, band, dir) {
   const cr = document.getElementById('embCustomRow'); if (cr) cr.style.display = st.embFont === 'custom' ? '' : 'none';
   if (!st.embText) return '';
   const font = st.embFont === 'custom' ? (st.embCustom ? `'${st.embCustom}', 'Open Sans'` : "'Open Sans'") : st.embFont;
   const b = +st.embPos > 0 ? 2 * +st.embPos : band;
   const vert = edge === 'left' || edge === 'right';
-  const box = vert ? `top:0;bottom:0;${edge}:0;width:${b}mm` : `left:0;right:0;${edge}:0;height:${b}mm`;
+  const c = +st.h / 2 + (vert ? 1 : (dir || 1)) * EMB_AT();
+  const box = vert ? `top:${c - 50}mm;height:100mm;${edge}:0;width:${b}mm` : `left:${c - 50}mm;width:100mm;${edge}:0;height:${b}mm`;
   const rot = (edge === 'left' || edge === 'bottom') ? 'transform:rotate(180deg);' : '';
-  const t = String(st.embText).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const t = String(st.embText).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
   return `<div class="emb" style="position:absolute;${box};display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1">`
     + `<span style="${vert ? 'writing-mode:vertical-rl;' : ''}${rot}font-family:${font.replace(/"/g, "'")}, sans-serif;font-size:${+st.embSize}pt;font-style:${st.embItalic ? 'italic' : 'normal'};font-weight:${st.embWeight};letter-spacing:${+st.embSpacing}em;color:${st.embColor};opacity:${(+st.embOpacity || 100) / 100};white-space:nowrap;line-height:1">${t}</span></div>`;
 }
 let HOL = {"2026-01-01": "1월1일", "2026-02-17": "설날", "2026-02-16": "설날", "2026-02-18": "설날", "2026-03-01": "삼일절", "2026-05-24": "부처님오신날", "2026-05-01": "노동절", "2026-05-05": "어린이날", "2026-06-06": "현충일", "2026-07-17": "제헌절", "2026-08-15": "광복절", "2026-10-03": "개천절", "2026-10-09": "한글날", "2026-09-25": "추석", "2026-09-24": "추석", "2026-09-26": "추석", "2026-12-25": "기독탄신일", "2026-06-03": "전국동시지방선거", "2026-03-02": "대체공휴일(삼일절)", "2026-05-25": "대체공휴일(부처님오신날)", "2026-08-17": "대체공휴일(광복절)", "2026-10-05": "대체공휴일(개천절)", "2027-01-01": "1월1일", "2027-02-07": "설날", "2027-02-06": "설날", "2027-02-08": "설날", "2027-03-01": "삼일절", "2027-05-13": "부처님오신날", "2027-05-01": "노동절", "2027-05-05": "어린이날", "2027-06-06": "현충일", "2027-07-17": "제헌절", "2027-08-15": "광복절", "2027-10-03": "개천절", "2027-10-09": "한글날", "2027-09-15": "추석", "2027-09-14": "추석", "2027-09-16": "추석", "2027-12-25": "기독탄신일", "2027-02-09": "대체공휴일(설날)", "2027-05-03": "대체공휴일(노동절)", "2027-07-19": "대체공휴일(제헌절)", "2027-08-16": "대체공휴일(광복절)", "2027-10-04": "대체공휴일(개천절)", "2027-10-11": "대체공휴일(한글날)", "2027-12-27": "대체공휴일(기독탄신일)", "2028-01-01": "1월1일", "2028-01-27": "설날", "2028-01-26": "설날", "2028-01-28": "설날", "2028-03-01": "삼일절", "2028-05-02": "부처님오신날", "2028-05-01": "노동절", "2028-05-05": "어린이날", "2028-06-06": "현충일", "2028-07-17": "제헌절", "2028-08-15": "광복절", "2028-10-03": "개천절; 추석", "2028-10-09": "한글날", "2028-10-02": "추석", "2028-10-04": "추석", "2028-12-25": "기독탄신일", "2028-04-12": "국회의원선거일", "2028-10-05": "대체공휴일(추석)", "2029-01-01": "신정연휴", "2029-02-13": "설날", "2029-02-12": "설날 전날", "2029-02-14": "설날 다음날", "2029-03-01": "삼일절", "2029-05-20": "부처님오신날", "2029-05-01": "노동절", "2029-05-05": "어린이날", "2029-06-06": "현충일", "2029-07-17": "제헌절", "2029-08-15": "광복절", "2029-10-03": "개천절", "2029-10-09": "한글날", "2029-09-22": "추석", "2029-09-21": "추석 전날", "2029-09-23": "추석 다음날", "2029-12-25": "기독탄신일", "2029-05-07": "어린이날 대체 휴일", "2029-05-21": "부처님오신날 대체 휴일", "2029-09-24": "추석 대체 휴일", "2030-01-01": "신정연휴", "2030-02-03": "설날", "2030-02-02": "설날 전날", "2030-02-04": "설날 다음날", "2030-03-01": "삼일절", "2030-05-09": "부처님오신날", "2030-05-01": "노동절", "2030-05-05": "어린이날", "2030-06-06": "현충일", "2030-07-17": "제헌절", "2030-08-15": "광복절", "2030-10-03": "개천절", "2030-10-09": "한글날", "2030-09-12": "추석", "2030-09-11": "추석 전날", "2030-09-13": "추석 다음날", "2030-12-25": "기독탄신일", "2030-04-03": "대통령 선거일", "2030-06-12": "지방선거일", "2030-02-05": "설날 대체 휴일", "2030-05-06": "어린이날 대체 휴일", "2025-01-01": "1월1일", "2025-01-27": "임시공휴일", "2025-01-28": "설날", "2025-01-29": "설날", "2025-01-30": "설날", "2025-03-01": "삼일절", "2025-03-03": "대체공휴일", "2025-05-05": "어린이날; 부처님오신날", "2025-05-06": "대체공휴일", "2025-06-03": "임시공휴일(제21대 대통령 선거)", "2025-06-06": "현충일", "2025-08-15": "광복절", "2025-10-03": "개천절", "2025-10-05": "추석", "2025-10-06": "추석", "2025-10-07": "추석", "2025-10-08": "대체공휴일", "2025-10-09": "한글날", "2025-12-25": "기독탄신일"};
 const DEFAULTS = {
-  embText:'', embFont:"'Open Sans'", embCustom:'', embSize:6, embItalic:false, embWeight:'400', embSpacing:.15, embColor:'#888888', embOpacity:100, embPos:0,
+  embText:'', embFont:"'Open Sans'", embCustom:'', embSize:6, embItalic:false, embWeight:'400', embSpacing:.15, embColor:'#888888', embOpacity:100, embPos:0, embShift:0, ringHoles:'auto',
   mode:'dated', from:'2027-01-01', to:'2027-12-31', count:4, weekStart:'1', memo:'memo', style:'1jan', showYear:true, showWeek:true, showRange:true,
   dayCase:'lower', italic:false, monthItalic:false,
   font:"'Open Sans'", customFont:'', fsMonth:15, fsDate:10, fsDay:6.5,
@@ -289,7 +308,7 @@ function ringSvg(len, band, edgeFirst, horizontal, pos) {
     [vi + s * band * .15, vi + s * band * .65].forEach(v => { const [x, y] = pt(u, v); dots += `<circle cx="${x}" cy="${y}" r=".17"/>`; });
   }
   const r = Math.min(5, band * .45) / 2;
-  const holes = RING_HOLES.map(d => { const [x, y] = pt(len / 2 + d, vc); return `<circle cx="${x}" cy="${y}" r="${r}"/>`; }).join('');
+  const holes = HOLES(len).map(d => { const [x, y] = pt(len / 2 + d, vc); return `<circle cx="${x}" cy="${y}" r="${r}"/>`; }).join('');
   return `<svg class="ringsvg" viewBox="0 0 ${W} ${H}" style="width:${W}mm;height:${H}mm;${pos}">`
     + `<rect width="${W}" height="${H}" fill="#cbc4bc" fill-opacity=".55"/>`
     + `<path d="${ln(vi + s * .1)}${ln(vc)}" stroke="#aca39a" stroke-width=".18" stroke-dasharray="1.2 .9" fill="none"/>`
