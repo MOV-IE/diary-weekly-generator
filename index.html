@@ -77,7 +77,10 @@ textarea{width:100%;height:64px;border:1px solid #ccc;border-radius:6px;padding:
     <div class="row" id="toRow"><label>끝 날짜</label><input type="date" data-k="to"></div>
     <div class="row" id="countRow"><label>주 수</label><input type="number" data-k="count" min="1" max="60"></div>
     <div class="row"><label>주 시작</label><div class="seg" data-k="weekStart"><button data-v="0">일요일</button><button data-v="1">월요일</button></div></div>
-    <div class="row"><label>메모 칸 이름</label><input type="text" data-k="memo" placeholder="memo"></div>
+    <div class="row"><label>메모 칸 이름</label><input type="text" data-k="memo" placeholder="this week"></div>
+    <div class="row"><label>메모 칸에 미니 달력</label><input type="checkbox" data-k="miniCal"></div>
+    <div class="row" id="miniRow"><label>미니 달력 글자 (pt)</label><input type="number" data-k="miniFs" step=".5" min="3"></div>
+    <div class="row" id="miniMarkRow"><label>그 주 날짜 굵게</label><input type="checkbox" data-k="miniMark"></div>
     <div class="row"><label>달 표시</label><div class="seg" data-k="style"><button data-v="1">1</button><button data-v="01">01</button><button data-v="jan">jan</button><button data-v="1jan">1 jan.</button></div></div>
     <div class="row"><label>연도 표시</label><input type="checkbox" data-k="showYear"></div>
     <div class="row"><label>주차 표시</label><input type="checkbox" data-k="showWeek"></div>
@@ -217,7 +220,7 @@ function EMB(edge, band, dir) {
 let HOL = {"2026-01-01": "1월1일", "2026-02-17": "설날", "2026-02-16": "설날", "2026-02-18": "설날", "2026-03-01": "삼일절", "2026-05-24": "부처님오신날", "2026-05-01": "노동절", "2026-05-05": "어린이날", "2026-06-06": "현충일", "2026-07-17": "제헌절", "2026-08-15": "광복절", "2026-10-03": "개천절", "2026-10-09": "한글날", "2026-09-25": "추석", "2026-09-24": "추석", "2026-09-26": "추석", "2026-12-25": "기독탄신일", "2026-06-03": "전국동시지방선거", "2026-03-02": "대체공휴일(삼일절)", "2026-05-25": "대체공휴일(부처님오신날)", "2026-08-17": "대체공휴일(광복절)", "2026-10-05": "대체공휴일(개천절)", "2027-01-01": "1월1일", "2027-02-07": "설날", "2027-02-06": "설날", "2027-02-08": "설날", "2027-03-01": "삼일절", "2027-05-13": "부처님오신날", "2027-05-01": "노동절", "2027-05-05": "어린이날", "2027-06-06": "현충일", "2027-07-17": "제헌절", "2027-08-15": "광복절", "2027-10-03": "개천절", "2027-10-09": "한글날", "2027-09-15": "추석", "2027-09-14": "추석", "2027-09-16": "추석", "2027-12-25": "기독탄신일", "2027-02-09": "대체공휴일(설날)", "2027-05-03": "대체공휴일(노동절)", "2027-07-19": "대체공휴일(제헌절)", "2027-08-16": "대체공휴일(광복절)", "2027-10-04": "대체공휴일(개천절)", "2027-10-11": "대체공휴일(한글날)", "2027-12-27": "대체공휴일(기독탄신일)", "2028-01-01": "1월1일", "2028-01-27": "설날", "2028-01-26": "설날", "2028-01-28": "설날", "2028-03-01": "삼일절", "2028-05-02": "부처님오신날", "2028-05-01": "노동절", "2028-05-05": "어린이날", "2028-06-06": "현충일", "2028-07-17": "제헌절", "2028-08-15": "광복절", "2028-10-03": "개천절; 추석", "2028-10-09": "한글날", "2028-10-02": "추석", "2028-10-04": "추석", "2028-12-25": "기독탄신일", "2028-04-12": "국회의원선거일", "2028-10-05": "대체공휴일(추석)", "2029-01-01": "신정연휴", "2029-02-13": "설날", "2029-02-12": "설날 전날", "2029-02-14": "설날 다음날", "2029-03-01": "삼일절", "2029-05-20": "부처님오신날", "2029-05-01": "노동절", "2029-05-05": "어린이날", "2029-06-06": "현충일", "2029-07-17": "제헌절", "2029-08-15": "광복절", "2029-10-03": "개천절", "2029-10-09": "한글날", "2029-09-22": "추석", "2029-09-21": "추석 전날", "2029-09-23": "추석 다음날", "2029-12-25": "기독탄신일", "2029-05-07": "어린이날 대체 휴일", "2029-05-21": "부처님오신날 대체 휴일", "2029-09-24": "추석 대체 휴일", "2030-01-01": "신정연휴", "2030-02-03": "설날", "2030-02-02": "설날 전날", "2030-02-04": "설날 다음날", "2030-03-01": "삼일절", "2030-05-09": "부처님오신날", "2030-05-01": "노동절", "2030-05-05": "어린이날", "2030-06-06": "현충일", "2030-07-17": "제헌절", "2030-08-15": "광복절", "2030-10-03": "개천절", "2030-10-09": "한글날", "2030-09-12": "추석", "2030-09-11": "추석 전날", "2030-09-13": "추석 다음날", "2030-12-25": "기독탄신일", "2030-04-03": "대통령 선거일", "2030-06-12": "지방선거일", "2030-02-05": "설날 대체 휴일", "2030-05-06": "어린이날 대체 휴일", "2025-01-01": "1월1일", "2025-01-27": "임시공휴일", "2025-01-28": "설날", "2025-01-29": "설날", "2025-01-30": "설날", "2025-03-01": "삼일절", "2025-03-03": "대체공휴일", "2025-05-05": "어린이날; 부처님오신날", "2025-05-06": "대체공휴일", "2025-06-03": "임시공휴일(제21대 대통령 선거)", "2025-06-06": "현충일", "2025-08-15": "광복절", "2025-10-03": "개천절", "2025-10-05": "추석", "2025-10-06": "추석", "2025-10-07": "추석", "2025-10-08": "대체공휴일", "2025-10-09": "한글날", "2025-12-25": "기독탄신일"};
 const DEFAULTS = {
   embText:'', embFont:"'Open Sans'", embCustom:'', embSize:6, embItalic:false, embWeight:'400', embSpacing:.15, embColor:'#888888', embOpacity:100, embPos:0, embShift:0, ringHoles:'auto',
-  mode:'dated', from:'2027-01-01', to:'2027-12-31', count:4, weekStart:'1', memo:'memo', style:'1jan', showYear:true, showWeek:true, showRange:true,
+  mode:'dated', from:'2027-01-01', to:'2027-12-31', count:4, weekStart:'1', memo:'this week', miniCal:false, miniFs:5, miniMark:true, style:'1jan', showYear:true, showWeek:true, showRange:true,
   dayCase:'lower', italic:false, monthItalic:false,
   font:"'Open Sans'", customFont:'', fsMonth:15, fsDate:10, fsDay:6.5,
   lineColor:'#1a1a1a', lineW:.15, ink:'#2b2b2b', red:'#c8463a', yearColor:'#888888', satColor:false, sat:'#3a62a8',
@@ -228,6 +231,7 @@ const DEFAULTS = {
 const KEY = 'weekly-insert-editor-v1';
 let st = {...DEFAULTS};
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) st = {...DEFAULTS, ...s}; } catch(e) {}
+if (st.memoVer !== 2) { if (st.memo === 'memo') st.memo = 'this week'; st.memoVer = 2; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} };
 
 const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
@@ -262,6 +266,7 @@ function css() {
 .L .cells{left:${st.mOut}mm;right:${st.mIn}mm} .R .cells{left:${st.mIn}mm;right:${st.mOut}mm}
 .L .grid{width:calc(100% + ${ext}mm)} .R .grid{left:-${ext}mm;width:calc(100% + ${ext}mm)}
 .lab{position:absolute;left:1mm;top:1.8mm}
+.R .lab{left:auto;right:1mm}
 .hd .m{font-size:${st.fsMonth}pt;font-weight:500;font-style:${st.monthItalic?'italic':'normal'}}
 .hd .ab{font-size:${st.fsMonth*.47}pt;font-weight:600;margin-left:${st.fsMonth*.08}mm;font-style:${st.monthItalic?'italic':'normal'}}
 .hd .y{font-size:5.5pt;letter-spacing:2pt;color:${st.yearColor};margin-left:2mm}
@@ -323,6 +328,25 @@ const gridSvg = () => {
   return `<svg class="grid">${s}</svg>`;
 };
 
+// 미니 달력: 메모 칸의 링 쪽(오른쪽)에 그 주가 속한 달(주 가운데 날 기준)을 작게 넣어요
+function miniCal(dates, reds) {
+  ['miniRow', 'miniMarkRow'].forEach(id => { const r = document.getElementById(id); if (r) r.style.display = st.miniCal ? '' : 'none'; });
+  if (!st.miniCal || !dates) return '';
+  const ref = dates[3], y = ref.getFullYear(), m = ref.getMonth();
+  const ws = Number(st.weekStart), fs = Math.max(3, +st.miniFs || 5);
+  const lead = (new Date(y, m, 1).getDay() - ws + 7) % 7, n = new Date(y, m + 1, 0).getDate();
+  const inWeek = new Set(dates.map(isoOf));
+  let g = '';
+  for (let i = 0; i < 7; i++) { const dow = (ws + i) % 7; g += `<span style="${dow === 0 ? `color:${st.red};` : ''}opacity:.8">${dayName(dow).charAt(0)}</span>`; }
+  for (let i = 0; i < lead; i++) g += '<span></span>';
+  for (let d = 1; d <= n; d++) {
+    const dt = new Date(y, m, d), iso = isoOf(dt), red = dt.getDay() === 0 || reds.has(iso), wk = inWeek.has(iso);
+    g += `<span style="${red ? `color:${st.red};` : ''}${st.miniMark ? (wk ? 'font-weight:700;' : 'opacity:.55;') : ''}">${d}</span>`;
+  }
+  return `<div class="mini" style="position:absolute;right:1mm;top:1.8mm;font-size:${fs}pt;line-height:1;font-weight:400">`
+    + `<div style="text-align:center;margin-bottom:${(fs * .3).toFixed(2)}mm;letter-spacing:.3pt">${MONTHS[m].toLowerCase()}. ${y}</div>`
+    + `<div style="display:grid;grid-template-columns:repeat(7,${(fs * .66).toFixed(2)}mm);row-gap:${(fs * .2).toFixed(2)}mm;text-align:center">${g}</div></div>`;
+}
 // 한 주 = 펼침면 1개. 왼쪽 면: 메모 + 첫 3일, 오른쪽 면: 나머지 4일
 function spread(start) {
   const reds = redMap();
@@ -337,11 +361,11 @@ function spread(start) {
     const d = dates[i], iso = isoOf(d);
     const isRed = dow === 0 || reds.has(iso);
     const cls = isRed ? 'red' : (dow === 6 && st.satColor ? 'sat' : '');
-    const mo = (d.getDate() === 1 && i > 0) ? `<span class="mo">${MONTHS[d.getMonth()].toLowerCase()}.</span>` : '';
+    const mo = '';
     const hn = st.holName && reds.get(iso) ? `<span class="hn red">${esc(reds.get(iso))}</span>` : '';
     return `<div class="cell"><div class="lab ${cls}"><span class="d">${d.getDate()}</span>${mo}<span class="dn">${dayName(dow)}</span>${hn}</div></div>`;
   };
-  const memo = `<div class="cell"><div class="lab"><span class="memo"${dates ? '' : ' style="padding-top:0"'}>${esc(st.memo)}</span></div></div>`;
+  const memo = `<div class="cell"><div class="lab"><span class="memo"${dates ? '' : ' style="padding-top:0"'}>${esc(st.memo)}</span></div>${miniCal(dates, reds)}</div>`;
   // 머리줄: 왼쪽 면에 월·연도, 오른쪽 면에 주차·기간
   let hl = '', hr = '';
   if (dates) {
