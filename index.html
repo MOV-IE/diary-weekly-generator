@@ -81,7 +81,7 @@ textarea{width:100%;height:64px;border:1px solid #ccc;border-radius:6px;padding:
     <div class="row"><label>미니 달력</label><input type="checkbox" data-k="miniCal"></div>
     <div class="row" id="miniRow"><label>미니 달력 글자 (pt)</label><input type="number" data-k="miniFs" step=".5" min="3"></div>
     <div class="row" id="miniMarkRow"><label>그 주 회색 표시</label><input type="checkbox" data-k="miniMark"></div>
-    <div class="row"><label>달 표시</label><div class="seg" data-k="style"><button data-v="1">1</button><button data-v="01">01</button><button data-v="jan">jan</button><button data-v="1jan">1 jan.</button></div></div>
+    <div class="row"><label>달 표시</label><div class="seg" data-k="style"><button data-v="1">1</button><button data-v="jan">jan</button><button data-v="january">january</button><button data-v="1jan">1 jan</button></div></div>
     <div class="row"><label>연도 표시</label><input type="checkbox" data-k="showYear"></div>
     <div class="row"><label>주차 표시</label><input type="checkbox" data-k="showWeek"></div>
     <div class="row"><label>기간 표시</label><input type="checkbox" data-k="showRange"></div>
@@ -232,6 +232,7 @@ const DEFAULTS = {
 const KEY = 'weekly-insert-editor-v1';
 let st = {...DEFAULTS};
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) st = {...DEFAULTS, ...s}; } catch(e) {}
+if (st.style === '01') st.style = '1';
 if (st.memoVer !== 2) { if (st.memo === 'memo') st.memo = 'this week'; st.memoVer = 2; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} };
 
@@ -254,7 +255,8 @@ function fontStack() {
   const f = st.font === 'custom' ? (st.customFont ? `'${st.customFont}', 'Open Sans'` : "'Open Sans'") : st.font;
   return f + ", 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
 }
-const monthLab = m => st.style === '01' ? pad(m) : (st.style === '1' || st.style === '1jan') ? String(m) : MONTHS[m-1].toLowerCase();
+const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const monthLab = m => (st.style === '1' || st.style === '1jan') ? String(m) : st.style === 'january' ? MONTHS_FULL[m-1].toLowerCase() : MONTHS[m-1].toLowerCase();
 const dayName = dow => st.dayCase === 'upper' ? DAYS[dow] : DAYS[dow].toLowerCase();
 
 function css() {
@@ -452,6 +454,18 @@ function placeSheet(slots, label, o, mirror) {
 
 const show = (id, on) => { document.getElementById(id).style.display = on ? '' : 'none'; };
 
+function fitHeads() {
+  document.querySelectorAll('#pages .page').forEach(pg => {
+    const hd = pg.querySelector('.hd'); if (!hd) return;
+    hd.style.transform = '';
+    const mm = pg.offsetWidth / +st.w, avail = pg.offsetWidth - (+st.mOut + 2 + +st.mIn) * mm;
+    if (hd.offsetWidth > avail) {
+      const R = pg.classList.contains('R');
+      hd.style.transformOrigin = R ? 'right bottom' : 'left bottom';
+      hd.style.transform = `scale(${(avail / hd.offsetWidth).toFixed(3)})`;
+    }
+  });
+}
 function render() {
   css();
   let starts, rangeHint = '';
@@ -493,6 +507,7 @@ function render() {
   }
   document.getElementById('sheetHint').innerHTML = hint;
   document.getElementById('pages').innerHTML = html;
+  fitHeads(); if (document.fonts) document.fonts.ready.then(fitHeads);
   show('customFontRow', st.font === 'custom');
   show('satRow', st.satColor);
   show('fromRow', st.mode !== 'blank'); show('toRow', st.mode !== 'blank'); show('countRow', st.mode === 'blank');
