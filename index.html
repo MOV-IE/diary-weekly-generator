@@ -283,7 +283,7 @@ function css() {
 .lab .dn:first-child{margin-left:0}
 .lab .memo{font-size:${st.fsDay}pt;letter-spacing:.3pt;padding-top:${Math.max(0, st.fsDate - st.fsDay) * .2}mm}
 .lab .hn{font-size:5pt;margin-left:1.2mm;font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
-${st.dateStack === 'v' ? `.lab{flex-direction:column;align-items:flex-start} .R .lab{align-items:flex-end} .lab .dn,.lab .hn{margin-left:0;margin-top:${(st.fsDay * .12).toFixed(2)}mm}` : ''}
+${st.dateStack === 'v' ? `.lab{flex-direction:column;align-items:flex-start} .R .lab{align-items:flex-end} .lab .dn,.lab .hn{margin-left:0;margin-top:${(st.fsDay * .12).toFixed(2)}mm}` : `.R .lab{flex-direction:row-reverse} .R .lab .dn,.R .lab .hn{margin-left:0;margin-right:1.2mm} .R .lab .dn:only-child{margin-right:0}`}
 .grid{stroke:${st.lineColor};stroke-width:${st.lineW}mm}
 .red{color:${st.red}} .sat{color:${st.sat}}
 @page{size:${st.w}mm ${st.h}mm;margin:0}
