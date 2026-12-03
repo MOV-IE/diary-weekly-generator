@@ -233,10 +233,11 @@ const KEY = 'weekly-insert-editor-v1';
 let st = {...DEFAULTS};
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) st = {...DEFAULTS, ...s}; } catch(e) {}
 if (st.style === '01') st.style = '1';
-if (st.layoutVer !== 2) {
+if (st.layoutVer !== 3) {
   const OLD = {fsMonth:15, fsDate:10, fsDay:6.5, mTop:4, mBot:7, mOut:3, hdH:8}, NEW = {fsMonth:10, fsDate:9, fsDay:6, mTop:6, mBot:9, mOut:7, hdH:7};
   Object.keys(OLD).forEach(k => { if (+st[k] === OLD[k]) st[k] = NEW[k]; });
-  st.layoutVer = 2;
+  if (+st.hdH === 12) st.hdH = 7;
+  st.layoutVer = 3;
 }
 if (st.memoVer !== 2) { if (st.memo === 'memo') st.memo = 'this week'; st.memoVer = 2; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} };
