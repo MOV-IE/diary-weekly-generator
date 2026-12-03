@@ -101,6 +101,7 @@ textarea{width:100%;height:64px;border:1px solid #ccc;border-radius:6px;padding:
     <div class="row"><label>월 글자 크기 (pt)</label><input type="number" data-k="fsMonth" step="1"></div>
     <div class="row"><label>날짜 글자 크기 (pt)</label><input type="number" data-k="fsDate" step=".5"></div>
     <div class="row"><label>요일 글자 크기 (pt)</label><input type="number" data-k="fsDay" step=".5"></div>
+    <div class="row"><label>요일 위치</label><div class="seg" data-k="dateStack"><button data-v="v">날짜 아래</button><button data-v="h">날짜 옆</button></div></div>
     <div class="row"><label>요일 표기</label><div class="seg" data-k="dayCase"><button data-v="lower">mon</button><button data-v="upper">MON</button></div></div>
     <div class="row"><label>월 기울임</label><input type="checkbox" data-k="monthItalic"></div>
     <div class="row"><label>날짜 기울임</label><input type="checkbox" data-k="italic"></div>
@@ -222,7 +223,7 @@ const DEFAULTS = {
   embText:'', embFont:"'Open Sans'", embCustom:'', embSize:6, embItalic:false, embWeight:'400', embSpacing:.15, embColor:'#888888', embOpacity:100, embPos:0, embShift:0, ringHoles:'auto',
   mode:'dated', from:'2027-01-01', to:'2027-12-31', count:4, weekStart:'1', memo:'this week', miniCal:false, miniFs:5, miniMark:true, style:'1jan', showYear:true, showWeek:true, showRange:true,
   dayCase:'lower', italic:false, monthItalic:false,
-  font:"'Open Sans'", customFont:'', fsMonth:15, fsDate:10, fsDay:6.5,
+  font:"'Open Sans'", customFont:'', fsMonth:15, fsDate:10, fsDay:6.5, dateStack:'v',
   lineColor:'#1a1a1a', lineW:.15, ink:'#2b2b2b', red:'#c8463a', yearColor:'#888888', satColor:false, sat:'#3a62a8',
   holidays:true, holName:true, extraRed:'',
   showRing:true, sheet:'orig', orient:'auto', safe:5, duplex:'single', backX:0, backY:0,
@@ -280,6 +281,7 @@ function css() {
 .lab .dn:first-child{margin-left:0}
 .lab .memo{font-size:${st.fsDay}pt;letter-spacing:.3pt;padding-top:${Math.max(0, st.fsDate - st.fsDay) * .2}mm}
 .lab .hn{font-size:5pt;margin-left:1.2mm;font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+${st.dateStack === 'v' ? `.lab{flex-direction:column;align-items:flex-start} .R .lab{align-items:flex-end} .lab .dn,.lab .hn{margin-left:0;margin-top:${(st.fsDay * .12).toFixed(2)}mm}` : ''}
 .grid{stroke:${st.lineColor};stroke-width:${st.lineW}mm}
 .red{color:${st.red}} .sat{color:${st.sat}}
 @page{size:${st.w}mm ${st.h}mm;margin:0}
