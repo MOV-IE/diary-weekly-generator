@@ -78,9 +78,9 @@ textarea{width:100%;height:64px;border:1px solid #ccc;border-radius:6px;padding:
     <div class="row" id="countRow"><label>주 수</label><input type="number" data-k="count" min="1" max="60"></div>
     <div class="row"><label>주 시작</label><div class="seg" data-k="weekStart"><button data-v="0">일요일</button><button data-v="1">월요일</button></div></div>
     <div class="row"><label>메모 칸 이름</label><input type="text" data-k="memo" placeholder="this week"></div>
-    <div class="row"><label>메모 칸에 미니 달력</label><input type="checkbox" data-k="miniCal"></div>
+    <div class="row"><label>미니 달력</label><input type="checkbox" data-k="miniCal"></div>
     <div class="row" id="miniRow"><label>미니 달력 글자 (pt)</label><input type="number" data-k="miniFs" step=".5" min="3"></div>
-    <div class="row" id="miniMarkRow"><label>그 주 날짜 굵게</label><input type="checkbox" data-k="miniMark"></div>
+    <div class="row" id="miniMarkRow"><label>그 주 회색 표시</label><input type="checkbox" data-k="miniMark"></div>
     <div class="row"><label>달 표시</label><div class="seg" data-k="style"><button data-v="1">1</button><button data-v="01">01</button><button data-v="jan">jan</button><button data-v="1jan">1 jan.</button></div></div>
     <div class="row"><label>연도 표시</label><input type="checkbox" data-k="showYear"></div>
     <div class="row"><label>주차 표시</label><input type="checkbox" data-k="showWeek"></div>
@@ -329,23 +329,27 @@ const gridSvg = () => {
 };
 
 // 미니 달력: 메모 칸의 링 쪽(오른쪽)에 그 주가 속한 달(주 가운데 날 기준)을 작게 넣어요
+const MINI_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 function miniCal(dates, reds) {
   ['miniRow', 'miniMarkRow'].forEach(id => { const r = document.getElementById(id); if (r) r.style.display = st.miniCal ? '' : 'none'; });
   if (!st.miniCal || !dates) return '';
   const ref = dates[3], y = ref.getFullYear(), m = ref.getMonth();
   const ws = Number(st.weekStart), fs = Math.max(3, +st.miniFs || 5);
   const lead = (new Date(y, m, 1).getDay() - ws + 7) % 7, n = new Date(y, m + 1, 0).getDate();
+  const cells = Math.ceil((lead + n) / 7) * 7;
   const inWeek = new Set(dates.map(isoOf));
   let g = '';
   for (let i = 0; i < 7; i++) { const dow = (ws + i) % 7; g += `<span style="${dow === 0 ? `color:${st.red};` : ''}opacity:.8">${dayName(dow).charAt(0)}</span>`; }
-  for (let i = 0; i < lead; i++) g += '<span></span>';
-  for (let d = 1; d <= n; d++) {
-    const dt = new Date(y, m, d), iso = isoOf(dt), red = dt.getDay() === 0 || reds.has(iso), wk = inWeek.has(iso);
-    g += `<span style="${red ? `color:${st.red};` : ''}${st.miniMark ? (wk ? 'font-weight:700;' : 'opacity:.55;') : ''}">${d}</span>`;
+  for (let i = 0; i < cells; i++) {
+    // 앞뒤 칸은 전달·다음달 날짜를 흐리게 채워요
+    const dt = new Date(y, m, 1 - lead + i), iso = isoOf(dt), other = dt.getMonth() !== m;
+    const red = dt.getDay() === 0 || reds.has(iso), wk = st.miniMark && inWeek.has(iso), col = i % 7;
+    const hl = wk ? `background:#e3e3e3;-webkit-print-color-adjust:exact;print-color-adjust:exact;${col === 0 ? 'border-radius:.6mm 0 0 .6mm;' : ''}${col === 6 ? 'border-radius:0 .6mm .6mm 0;' : ''}` : '';
+    g += `<span style="${hl}${red ? `color:${st.red};` : ''}padding:${(fs * .06).toFixed(2)}mm 0"><span style="${other ? 'opacity:.35' : ''}">${dt.getDate()}</span></span>`;
   }
   return `<div class="mini" style="position:absolute;right:1mm;top:1.8mm;font-size:${fs}pt;line-height:1;font-weight:400">`
-    + `<div style="text-align:center;margin-bottom:${(fs * .3).toFixed(2)}mm;letter-spacing:.3pt">${MONTHS[m].toLowerCase()}. ${y}</div>`
-    + `<div style="display:grid;grid-template-columns:repeat(7,${(fs * .66).toFixed(2)}mm);row-gap:${(fs * .2).toFixed(2)}mm;text-align:center">${g}</div></div>`;
+    + `<div style="text-align:center;margin-bottom:${(fs * .3).toFixed(2)}mm;letter-spacing:.3pt">${MINI_MONTHS[m]}</div>`
+    + `<div style="display:grid;grid-template-columns:repeat(7,${(fs * .66).toFixed(2)}mm);row-gap:${(fs * .14).toFixed(2)}mm;text-align:center">${g}</div></div>`;
 }
 // 한 주 = 펼침면 1개. 왼쪽 면: 메모 + 첫 3일, 오른쪽 면: 나머지 4일
 function spread(start) {
