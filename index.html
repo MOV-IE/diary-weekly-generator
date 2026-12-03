@@ -334,9 +334,13 @@ function miniCal(dates, reds) {
   ['miniRow', 'miniMarkRow'].forEach(id => { const r = document.getElementById(id); if (r) r.style.display = st.miniCal ? '' : 'none'; });
   if (!st.miniCal || !dates) return '';
   const ref = dates[3], y = ref.getFullYear(), m = ref.getMonth();
-  const ws = Number(st.weekStart), fs = Math.max(3, +st.miniFs || 5);
+  const ws = Number(st.weekStart); let fs = Math.max(3, +st.miniFs || 5);
   const lead = (new Date(y, m, 1).getDay() - ws + 7) % 7, n = new Date(y, m + 1, 0).getDate();
   const cells = Math.ceil((lead + n) / 7) * 7;
+  // 칸 높이에 안 들어가면 글자를 줄여서 맞춰요 (작은 속지에서 잘리지 않게)
+  const cellH = (+st.h - +st.mTop - +st.hdH - +st.mBot) / 4;
+  const per = (.3528 + .3) + (.3528 + .14) + (cells / 7) * (.3528 + .12 + .14);
+  fs = Math.max(2, Math.min(fs, (cellH - 1.8 - 1) / (per * 1.1)));
   const inWeek = new Set(dates.map(isoOf));
   let g = '';
   for (let i = 0; i < 7; i++) { const dow = (ws + i) % 7; g += `<span style="${dow === 0 ? `color:${st.red};` : ''}opacity:.8">${dayName(dow).charAt(0)}</span>`; }
