@@ -81,7 +81,7 @@ textarea{width:100%;height:64px;border:1px solid #ccc;border-radius:6px;padding:
     <div class="row"><label>미니 달력</label><input type="checkbox" data-k="miniCal"></div>
     <div class="row" id="miniRow"><label>미니 달력 글자 (pt)</label><input type="number" data-k="miniFs" step=".5" min="3"></div>
     <div class="row" id="miniMarkRow"><label>그 주 회색 표시</label><input type="checkbox" data-k="miniMark"></div>
-    <div class="row"><label>달 표시</label><div class="seg" data-k="style"><button data-v="1">1</button><button data-v="jan">jan</button><button data-v="january">january</button><button data-v="1jan">1 jan</button></div></div>
+    <div class="row"><label>달 표시</label><div class="seg" data-k="style"><button data-v="1">1</button><button data-v="jan">Jan</button><button data-v="january">January</button><button data-v="1jan">1 Jan</button></div></div>
     <div class="row"><label>연도 표시</label><input type="checkbox" data-k="showYear"></div>
     <div class="row"><label>주차 표시</label><input type="checkbox" data-k="showWeek"></div>
     <div class="row"><label>기간 표시</label><input type="checkbox" data-k="showRange"></div>
@@ -256,7 +256,7 @@ function fontStack() {
   return f + ", 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
 }
 const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const monthLab = m => (st.style === '1' || st.style === '1jan') ? String(m) : st.style === 'january' ? MONTHS_FULL[m-1].toLowerCase() : MONTHS[m-1].toLowerCase();
+const monthLab = m => (st.style === '1' || st.style === '1jan') ? String(m) : st.style === 'january' ? MONTHS_FULL[m-1] : MONTHS[m-1].charAt(0) + MONTHS[m-1].slice(1).toLowerCase();
 const dayName = dow => st.dayCase === 'upper' ? DAYS[dow] : DAYS[dow].toLowerCase();
 
 function css() {
@@ -383,7 +383,7 @@ function spread(start) {
   if (dates) {
     const m = dates[0].getMonth() + 1, y = dates[0].getFullYear();
     const m2 = dates[6].getMonth() + 1, y2 = dates[6].getFullYear();
-    const ab = mm => st.style === '1jan' ? `<span class="ab">${MONTHS[mm-1].toLowerCase()}.</span>` : '';
+    const ab = mm => st.style === '1jan' ? `<span class="ab">${MONTHS[mm-1].charAt(0) + MONTHS[mm-1].slice(1).toLowerCase()}.</span>` : '';
     hl = `<span class="m">${monthLab(m)}</span>${ab(m)}`;
     if (m2 !== m) hl += `<span class="ab" style="font-weight:400;margin:0 1.6mm">–</span><span class="m">${monthLab(m2)}</span>${ab(m2)}`;
     if (st.showYear) hl += `<span class="y">${y}${y2 !== y ? '–' + y2 : ''}</span>`;
