@@ -81,7 +81,7 @@ textarea{width:100%;height:64px;border:1px solid #ccc;border-radius:6px;padding:
     <div class="row"><label>미니 달력</label><input type="checkbox" data-k="miniCal"></div>
     <div class="row" id="miniRow"><label>미니 달력 글자 (pt)</label><input type="number" data-k="miniFs" step=".5" min="3"></div>
     <div class="row" id="miniMarkRow"><label>그 주 회색 표시</label><input type="checkbox" data-k="miniMark"></div>
-    <div class="row"><label>달 표시</label><div class="seg" data-k="style"><button data-v="1">1</button><button data-v="jan">Jan</button><button data-v="january">January</button><button data-v="1jan">1 Jan</button></div></div>
+    <div class="row"><label>달 표시</label><div class="seg" data-k="style"><button data-v="1">1</button><button data-v="jan">Jan</button><button data-v="january">January</button></div></div>
     <div class="row"><label>연도 표시</label><input type="checkbox" data-k="showYear"></div>
     <div class="row"><label>주차 표시</label><input type="checkbox" data-k="showWeek"></div>
     <div class="row"><label>기간 표시</label><input type="checkbox" data-k="showRange"></div>
@@ -221,9 +221,9 @@ function EMB(edge, band, dir) {
 let HOL = {"2026-01-01": "신정", "2026-02-17": "설날", "2026-02-16": "설날", "2026-02-18": "설날", "2026-03-01": "삼일절", "2026-05-24": "부처님오신날", "2026-05-01": "노동절", "2026-05-05": "어린이날", "2026-06-06": "현충일", "2026-07-17": "제헌절", "2026-08-15": "광복절", "2026-10-03": "개천절", "2026-10-09": "한글날", "2026-09-25": "추석", "2026-09-24": "추석", "2026-09-26": "추석", "2026-12-25": "기독탄신일", "2026-06-03": "전국동시지방선거", "2026-03-02": "대체공휴일(삼일절)", "2026-05-25": "대체공휴일(부처님오신날)", "2026-08-17": "대체공휴일(광복절)", "2026-10-05": "대체공휴일(개천절)", "2027-01-01": "신정", "2027-02-07": "설날", "2027-02-06": "설날", "2027-02-08": "설날", "2027-03-01": "삼일절", "2027-05-13": "부처님오신날", "2027-05-01": "노동절", "2027-05-05": "어린이날", "2027-06-06": "현충일", "2027-07-17": "제헌절", "2027-08-15": "광복절", "2027-10-03": "개천절", "2027-10-09": "한글날", "2027-09-15": "추석", "2027-09-14": "추석", "2027-09-16": "추석", "2027-12-25": "기독탄신일", "2027-02-09": "대체공휴일(설날)", "2027-05-03": "대체공휴일(노동절)", "2027-07-19": "대체공휴일(제헌절)", "2027-08-16": "대체공휴일(광복절)", "2027-10-04": "대체공휴일(개천절)", "2027-10-11": "대체공휴일(한글날)", "2027-12-27": "대체공휴일(기독탄신일)", "2028-01-01": "신정", "2028-01-27": "설날", "2028-01-26": "설날", "2028-01-28": "설날", "2028-03-01": "삼일절", "2028-05-02": "부처님오신날", "2028-05-01": "노동절", "2028-05-05": "어린이날", "2028-06-06": "현충일", "2028-07-17": "제헌절", "2028-08-15": "광복절", "2028-10-03": "개천절; 추석", "2028-10-09": "한글날", "2028-10-02": "추석", "2028-10-04": "추석", "2028-12-25": "기독탄신일", "2028-04-12": "국회의원선거일", "2028-10-05": "대체공휴일(추석)", "2029-01-01": "신정연휴", "2029-02-13": "설날", "2029-02-12": "설날 전날", "2029-02-14": "설날 다음날", "2029-03-01": "삼일절", "2029-05-20": "부처님오신날", "2029-05-01": "노동절", "2029-05-05": "어린이날", "2029-06-06": "현충일", "2029-07-17": "제헌절", "2029-08-15": "광복절", "2029-10-03": "개천절", "2029-10-09": "한글날", "2029-09-22": "추석", "2029-09-21": "추석 전날", "2029-09-23": "추석 다음날", "2029-12-25": "기독탄신일", "2029-05-07": "어린이날 대체 휴일", "2029-05-21": "부처님오신날 대체 휴일", "2029-09-24": "추석 대체 휴일", "2030-01-01": "신정연휴", "2030-02-03": "설날", "2030-02-02": "설날 전날", "2030-02-04": "설날 다음날", "2030-03-01": "삼일절", "2030-05-09": "부처님오신날", "2030-05-01": "노동절", "2030-05-05": "어린이날", "2030-06-06": "현충일", "2030-07-17": "제헌절", "2030-08-15": "광복절", "2030-10-03": "개천절", "2030-10-09": "한글날", "2030-09-12": "추석", "2030-09-11": "추석 전날", "2030-09-13": "추석 다음날", "2030-12-25": "기독탄신일", "2030-04-03": "대통령 선거일", "2030-06-12": "지방선거일", "2030-02-05": "설날 대체 휴일", "2030-05-06": "어린이날 대체 휴일", "2025-01-01": "신정", "2025-01-27": "임시공휴일", "2025-01-28": "설날", "2025-01-29": "설날", "2025-01-30": "설날", "2025-03-01": "삼일절", "2025-03-03": "대체공휴일", "2025-05-05": "어린이날; 부처님오신날", "2025-05-06": "대체공휴일", "2025-06-03": "임시공휴일(제21대 대통령 선거)", "2025-06-06": "현충일", "2025-08-15": "광복절", "2025-10-03": "개천절", "2025-10-05": "추석", "2025-10-06": "추석", "2025-10-07": "추석", "2025-10-08": "대체공휴일", "2025-10-09": "한글날", "2025-12-25": "기독탄신일"};
 const DEFAULTS = {
   embText:'', embFont:"'Open Sans'", embCustom:'', embSize:6, embItalic:false, embWeight:'400', embSpacing:.15, embColor:'#888888', embOpacity:100, embPos:0, embShift:0, ringHoles:'auto',
-  mode:'dated', from:'2027-01-01', to:'2027-12-31', count:4, weekStart:'1', memo:'this week', miniCal:false, miniFs:5, miniMark:true, style:'1jan', showYear:true, showWeek:true, showRange:true,
+  mode:'dated', from:'2027-01-01', to:'2027-12-31', count:4, weekStart:'1', memo:'this week', miniCal:false, miniFs:5, miniMark:true, style:'jan', showYear:true, showWeek:true, showRange:true,
   dayCase:'lower', italic:false, monthItalic:false,
-  font:"'Open Sans'", customFont:'', fsMonth:10, fsDate:9, fsDay:6, dateStack:'v',
+  font:"'Open Sans'", customFont:'', fsMonth:10, fsDate:9, fsDay:6, dateStack:'v', rangePos:'up',
   lineColor:'#1a1a1a', lineW:.15, ink:'#2b2b2b', red:'#c8463a', yearColor:'#888888', satColor:false, sat:'#3a62a8',
   holidays:true, holName:true, extraRed:'',
   showRing:true, sheet:'orig', orient:'auto', safe:5, duplex:'single', backX:0, backY:0,
@@ -233,6 +233,7 @@ const KEY = 'weekly-insert-editor-v1';
 let st = {...DEFAULTS};
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) st = {...DEFAULTS, ...s}; } catch(e) {}
 if (st.style === '01') st.style = '1';
+if (st.style === '1jan') st.style = 'jan';
 if (st.layoutVer !== 3) {
   const OLD = {fsMonth:15, fsDate:10, fsDay:6.5, mTop:4, mBot:7, mOut:3, hdH:8}, NEW = {fsMonth:10, fsDate:9, fsDay:6, mTop:6, mBot:9, mOut:7, hdH:7};
   Object.keys(OLD).forEach(k => { if (+st[k] === OLD[k]) st[k] = NEW[k]; });
@@ -281,6 +282,9 @@ function css() {
 .hd .y{font-size:5.5pt;letter-spacing:2pt;color:${st.yearColor};margin-left:2mm}
 .hd .strut{font-size:${st.fsMonth}pt;width:0;overflow:hidden}
 .hd .wk{font-size:6pt;letter-spacing:.5pt}
+.hd .wkst{position:relative;display:inline-block}
+.hd .wkst .rg{position:absolute;right:0;margin:0;white-space:nowrap}
+${st.rangePos === 'down' ? '.hd .wkst .rg{position:static} .hd .wkst .wk{position:absolute;right:0;bottom:100%;margin-bottom:.9mm;white-space:nowrap}' : '.hd .wkst .rg{bottom:100%;margin-bottom:.9mm}'}
 .hd .rg{font-size:5.5pt;color:${st.yearColor};margin-left:2mm}
 .hd .blank{display:inline-block;width:9mm;border-bottom:${st.lineW}mm solid ${st.lineColor};margin-left:1mm}
 .lab .d{font-size:${st.fsDate}pt;font-weight:500;font-style:${st.italic?'italic':'normal'}}
@@ -395,7 +399,8 @@ function spread(start) {
     if (st.showYear) hl += `<span class="y">${y}${y2 !== y ? '–' + y2 : ''}</span>`;
     const thu = dates.find(d => d.getDay() === 4);
     if (st.showWeek) hr += `<span class="wk">week ${pad(isoWeek(thu))}</span>`;
-    if (st.showRange) hr += `<span class="rg">${dates[0].getMonth()+1}.${dates[0].getDate()} – ${dates[6].getMonth()+1}.${dates[6].getDate()}</span>`;
+    if (st.showRange) hr = `<span class="rg">${dates[0].getMonth()+1}.${dates[0].getDate()} – ${dates[6].getMonth()+1}.${dates[6].getDate()}</span>` + hr;
+    if (st.showRange && st.showWeek && st.rangePos !== 'side') hr = `<span class="wkst">${hr}</span>`; else if (st.showRange) hr = hr.replace(/^(<span class="rg">.*?<\/span>)(.*)$/, '$2$1');
   } else {
     if (st.showWeek) hr += `<span class="wk">week</span><span class="blank"></span>`;
   }
